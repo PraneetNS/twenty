@@ -187,16 +187,6 @@ export class MicrosoftAPIsService {
               workspaceId,
               newOrExistingConnectedAccountId,
             );
-
-            await this.messagingChannelSyncStatusService.resetAndMarkAsMessagesListFetchPending(
-              [newOrExistingConnectedAccountId],
-              workspaceId,
-            );
-
-            await this.calendarChannelSyncStatusService.resetAndMarkAsCalendarEventListFetchPending(
-              [newOrExistingConnectedAccountId],
-              workspaceId,
-            );
           }
 
           if (
@@ -310,6 +300,10 @@ export class MicrosoftAPIsService {
             messageChannel.syncStage !==
             MessageChannelSyncStage.PENDING_CONFIGURATION
           ) {
+            await this.messagingChannelSyncStatusService.resetAndMarkAsMessagesListFetchPending(
+              [messageChannel.id],
+              workspaceId,
+            );
             await this.messageQueueService.add<MessagingMessageListFetchJobData>(
               MessagingMessageListFetchJob.name,
               {
@@ -352,6 +346,10 @@ export class MicrosoftAPIsService {
         );
 
         for (const calendarChannel of syncableCalendarChannels) {
+          await this.calendarChannelSyncStatusService.resetAndMarkAsCalendarEventListFetchPending(
+            [calendarChannel.id],
+            workspaceId,
+          );
           await this.calendarQueueService.add<CalendarEventListFetchJobData>(
             CalendarEventListFetchJob.name,
             {
